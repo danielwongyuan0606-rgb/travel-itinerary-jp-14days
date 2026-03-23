@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14天日本大阪-京都-东京迪士尼深度之旅</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            background: white;
+            border-radius: 24px;
+            padding: 48px;
+            margin-bottom: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.98) 100%);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: #718096;
+            margin-bottom: 24px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #a0aec0;
+            margin-top: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: #f7fafc;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: #4a5568;
+        }
+
+        .tab:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .day-card:hover {
+            box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+            transform: translateY(-4px);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .day-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .day-theme {
+            font-size: 16px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .day-budget {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .budget-item {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .budget-icon {
+            font-size: 20px;
+        }
+
+        .budget-label {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .budget-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .attractions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .attraction-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #ffffff 100%);
+            border-radius: 16px;
+            padding: 24px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            cursor: move;
+        }
+
+        .attraction-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transform: translateX(4px);
+        }
+
+        .attraction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .attraction-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .attraction-subtitle {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .attraction-time {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .attraction-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .detail-icon {
+            font-size: 18px;
+        }
+
+        .attraction-description {
+            margin-top: 16px;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4a5568;
+        }
+
+        .highlight-section {
+            margin-top: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+            border-radius: 12px;
+        }
+
+        .highlight-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #c53030;
+            margin-bottom: 8px;
+        }
+
+        .highlight-content {
+            font-size: 13px;
+            color: #742a2a;
+            line-height: 1.5;
+        }
+
+        .info-section {
+            margin-top: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, #ebf8ff 0%, #bee3f8 100%);
+            border-radius: 12px;
+        }
+
+        .info-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c5282;
+            margin-bottom: 8px;
+        }
+
+        .info-content {
+            font-size: 13px;
+            color: #2a4365;
+            line-height: 1.5;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            margin-bottom: 32px;
+        }
+
+        #map {
+            height: 600px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            margin-bottom: 32px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+
+        .summary-value {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            color: #a0aec0;
+            margin-top: 4px;
+        }
+
+        .kuse-branding {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 48px;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .kuse-branding:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+            color: #667eea;
+        }
+
+        .kuse-branding svg {
+            height: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 32px 24px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero-stats {
+                gap: 24px;
+            }
+
+            .day-card {
+                padding: 24px;
+            }
+
+            .day-title {
+                font-size: 24px;
+            }
+
+            .attraction-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .attraction-time {
+                align-self: flex-start;
+            }
+
+            #map {
+                height: 400px;
+            }
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .leaflet-popup-content {
+            font-family: 'Noto Sans SC', 'Poppins', sans-serif;
+        }
+
+        .popup-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .popup-subtitle {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 4px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .category-attraction {
+            background: #e6fffa;
+            color: #234e52;
+        }
+
+        .category-restaurant {
+            background: #fef5e7;
+            color: #7c4a03;
+        }
+
+        .category-transport {
+            background: #ebf4ff;
+            color: #2c5282;
+        }
+
+        .time-edit {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #2d3748;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .time-edit:hover {
+            border-color: #667eea;
+            background: white;
+        }
+
+        .time-edit:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .navigate-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+        }
+
+        .navigate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.4);
+        }
+
+        .navigate-btn:active {
+            transform: translateY(0);
+        }
+
+        .navigate-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>🇯🇵 14天日本大阪-京都-东京迪士尼深度之旅</h1>
+            <p class="hero-subtitle">关西文化美食探索 + 东京迪士尼梦幻体验</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-value">14</div>
+                    <div class="stat-label">天数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">50+</div>
+                    <div class="stat-label">景点</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">城市</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">¥400,000+</div>
+                    <div class="stat-label">预算</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('itinerary')">📅 行程安排</div>
+            <div class="tab" onclick="switchTab('map')">🗺️ 地图导览</div>
+            <div class="tab" onclick="switchTab('budget')">💰 预算分析</div>
+            <div class="tab" onclick="switchTab('summary')">📊 行程总览</div>
+        </div>
+
+        <div id="itinerary-section" class="content-section active">
+            <div id="itinerary-container"></div>
+        </div>
+
+        <div id="map-section" class="content-section">
+            <div class="map-container">
+                <h2 class="summary-title" style="margin-bottom: 24px;">🗺️ 景点地图导览</h2>
+                <div id="map"></div>
+            </div>
+        </div>
+
+        <div id="budget-section" class="content-section">
+            <div class="chart-container">
+                <h2 class="summary-title" style="margin-bottom: 24px;">💰 每日预算分析</h2>
+                <div class="chart-wrapper">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container">
+                <h2 class="summary-title" style="margin-bottom: 24px;">📊 预算分类占比</h2>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="summary-section" class="content-section">
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-title">总预算</div>
+                    <div class="summary-value" id="totalBudget">¥0</div>
+                    <div class="summary-label">14天行程总花费</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">日均预算</div>
+                    <div class="summary-value" id="avgBudget">¥0</div>
+                    <div class="summary-label">每日平均花费</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">景点门票</div>
+                    <div class="summary-value" id="attractionTotal">¥0</div>
+                    <div class="summary-label">景点门票总费用</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">交通费用</div>
+                    <div class="summary-value" id="transportTotal">¥0</div>
+                    <div class="summary-label">交通出行总费用</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">餐饮费用</div>
+                    <div class="summary-value" id="diningTotal">¥0</div>
+                    <div class="summary-label">餐饮美食总费用</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">住宿费用</div>
+                    <div class="summary-value" id="accommodationTotal">¥0</div>
+                    <div class="summary-label">酒店住宿总费用</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="summary-title" style="margin-bottom: 24px;">📈 行程时间分布</h2>
+                <div class="chart-wrapper">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        const itineraryData = {
+            days: [
+                {
+                    day: 1,
+                    title: `Day 1: 抵达大阪 - 难波道顿堀美食夜游`,
+                    theme: `抵达与美食初体验`,
+                    startTime: `14:00`,
+                    budget: {attractions: 0, transport: 1450, dining: 5000, shopping: 2000, accommodation: 8000},
+                    attractions: [
+                        {
+                            name: `关西国际机场 → 难波站`,
+                            nameEn: `Kansai Airport to Namba`,
+                            nameJp: `関西空港→難波`,
+                            coords: [34.4347, 135.2440],
+                            description: `抵达关西机场，搭乘南海电铁特急Rapi:t（约40分钟，¥1,450）直达难波站`,
+                            address: `1 Senshukukokita, Izumisano, Osaka 549-0001`,
+                            transport: `南海电铁特急Rapi:t，关西机场站→难波站（约40分钟）`,
+                            duration: 90,
+                            price: `¥1,450`,
+                            hours: `24小时`,
+                            category: `transport`,
+                            tips: `可在Klook或官网提前购买南海电铁车票，节省排队时间`,
+                            photos: `机场到达大厅、Rapi:t列车外观`
+                        },
+                        {
+                            name: `黑门市场`,
+                            nameEn: `Kuromon Ichiba Market`,
+                            nameJp: `黒門市場`,
+                            coords: [34.6663, 135.5067],
+                            description: `大阪的厨房，新鲜海鲜、寿司、烤鳗鱼、河豚等美食应有尽有`,
+                            address: `2-4-1 Nipponbashi, Chuo Ward, Osaka`,
+                            transport: `从难波站步行10分钟，或搭地铁堺筋线至日本桥站（1站，¥180）`,
+                            duration: 120,
+                            price: `¥2,000-4,000`,
+                            hours: `09:00-17:00`,
+                            category: `restaurant`,
+                            mustEat: `黑门三平海鲜丼（¥1,500-3,000）、黑银鮪鱼刺身、魚福炭烤扇贝、石橋食品关东煮`,
+                            photos: `市场入口招牌、海鲜摊位、现烤海鲜`
+                        },
+                        {
+                            name: `心斋桥商店街`,
+                            nameEn: `Shinsaibashi Shopping Street`,
+                            nameJp: `心斎橋筋商店街`,
+                            coords: [34.6718, 135.5023],
+                            description: `大阪最繁华的购物街，时尚品牌、药妆店和特色小店云集`,
+                            address: `Shinsaibashisuji, Chuo Ward, Osaka`,
+                            transport: `从黑门市场步行8分钟，或搭地铁御堂筋线/长堀鹤见绿地线至心斋桥站`,
+                            duration: 120,
+                            price: `免费`,
+                            hours: `10:00-21:00`,
+                            category: `attraction`,
+                            mustBuy: `松本清药妆、UNIQLO、大丸百货`,
+                            photos: `心斋桥筋拱廊、格力高跑跑人（道顿堀）`
+                        },
+                        {
+                            name: `道顿堀`,
+                            nameEn: `Dotonbori`,
+                            nameJp: `道頓堀`,
+                            coords: [34.6686, 135.5025],
+                            description: `大阪美食天堂，霓虹灯闪烁的运河边聚集了章鱼烧、大阪烧等特色美食`,
+                            address: `Dotonbori, Chuo Ward, Osaka`,
+                            transport: `从心斋桥步行5分钟即达`,
+                            duration: 150,
+                            price: `¥1,500-3,000`,
+                            hours: `全天开放，店铺营业至深夜`,
+                            category: `restaurant`,
+                            mustEat: `美津NO大阪烧（¥1,200-1,800）、蟹道乐螃蟹料理（¥5,000-15,000）、金龙拉面（¥800）、章鱼烧道场（¥600）`,
+                            photos: `格力高跑跑人招牌（戎桥）、蟹道乐巨型螃蟹、道顿堀川夜景、法善寺横丁石板路`,
+                            restaurants: [
+                              {
+                                name: "蟹道乐 道顿堀本店",
+                                nameEn: "Kani Doraku Dotombori Honten",
+                                coords: [34.6686, 135.5020],
+                                address: "大阪府大阪市中央区道顿堀1-6-18",
+                                specialty: "螃蟹火锅套餐、螃蟹刺身、螃蟹天妇罗",
+                                price: "¥5,000-15,000",
+                                hours: "11:00-23:00",
+                                image: "https://shoplineimg.com/672061e9f18ba70038fd8362/691edc567aa5c30016978d21/750x.jpg",
+                                recommend: "必点螃蟹火锅套餐(¥8,000)、螃蟹寿司(¥3,500)",
+                                tips: "建议提前预约,巨大螃蟹招牌是道顿堀地标"
+                              },
+                              {
+                                name: "一兰拉面 道顿堀店",
+                                nameEn: "Ichiran Ramen Dotonbori",
+                                coords: [34.6631, 135.5031],
+                                address: "大阪府大阪市中央区宗右衛門町7-18-1F",
+                                specialty: "豚骨拉面、替玉",
+                                price: "¥980-1,500",
+                                hours: "24小时营业",
+                                image: "https://rimage.savorjapan.com/svj/image/discover_oishii_japan/3500/article_317553_w640z.jpg",
+                                recommend: "经典豚骨拉面(¥980)、半熟蛋(¥120)",
+                                tips: "一人座位设计,可自定义面条硬度、汤底浓度、葱量等"
+                              },
+                              {
+                                name: "金龙拉面 道顿堀店",
+                                nameEn: "Kinryu Ramen Dotonbori",
+                                coords: [34.6668, 135.5025],
+                                address: "大阪府大阪市中央区道顿堀1-7-26",
+                                specialty: "豚骨拉面、泡菜拉面",
+                                price: "¥600-800",
+                                hours: "24小时营业",
+                                image: "https://static.gltjp.com/glt/data/article/11000/10802/20161111_014918_553940e1_w1920.webp",
+                                recommend: "豚骨拉面(¥600)、加泡菜韭菜蒜泥(免费)",
+                                tips: "屋顶巨龙招牌超醒目,性价比超高,泡菜可增加风味"
+                              }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    day: 2,
+                    title: `Day 2: 大阪城与梅田天空之城`,
+                    theme: `历史遗迹与现代天际线`,
+                    startTime: `09:00`,
+                    budget: {attractions: 2700, transport: 1000, dining: 3500, shopping: 1000, accommodation: 8000},
+                    attractions: [
+                        {
+                            name: `大阪城公园`,
+                            nameEn: `Osaka Castle Park`,
+                            nameJp: `大阪城公園`,
+                            coords: [34.6873, 135.5262],
+                            description: `大阪的象征，宏伟的天守阁坐落在美丽的公园中，春季樱花盛开`,
+                            address: `1-1 Osakajo, Chuo Ward, Osaka`,
+                            transport: `从难波站搭地铁御堂筋线至本町站，换乘中央线至森之宫站（约15分钟，¥230）`,
+                            duration: 180,
+                            price: `¥600`,
+                            hours: `09:00-17:00`,
+                            category: `attraction`,
+                            tips: `可在Klook提前购买大阪周游卡（包含大阪城入场）`,
+                            photos: `天守阁正面、西之丸庭园樱花、护城河倒影、石垣城墙`,
+                            mustDo: `登天守阁8楼展望台俯瞰大阪全景`
+                        },
+                        {
+                            name: `大阪历史博物馆`,
+                            nameEn: `Osaka Museum of History`,
+                            nameJp: `大阪歴史博物館`,
+                            coords: [34.6842, 135.5196],
+                            description: `通过精美模型和展品了解大阪从古至今的历史变迁`,
+                            address: `4-1-32 Otemae, Chuo Ward, Osaka`,
+                            transport: `从森之宫站步行5分钟，或搭地铁至谷町四丁目站（1站）`,
+                            duration: 90,
+                            price: `¥600`,
+                            hours: `09:30-17:00（周二休馆）`,
+                            category: `attraction`,
+                            photos: `10楼复原的难波宫大极殿、眺望大阪城的观景窗`
+                        },
+                        {
+                            name: `天神桥筋商店街`,
+                            nameEn: `Tenjinbashisuji Shopping Street`,
+                            nameJp: `天神橋筋商店街`,
+                            coords: [34.7042, 135.5126],
+                            description: `日本最长商店街（2.6公里），有600多家店铺，充满下町风情`,
+                            address: `Tenjinbashi, Kita Ward, Osaka`,
+                            transport: `从谷町四丁目站搭地铁谷町线至天满桥站，换乘堺筋线至扇町站（约10分钟）`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `10:00-20:00`,
+                            category: `attraction`,
+                            mustEat: `中村屋可乐饼、天神桥筋烧、串炸店`,
+                            photos: `商店街拱廊、传统店铺门面`
+                        },
+                        {
+                            name: `梅田蓝天大厦`,
+                            nameEn: `Umeda Sky Building`,
+                            nameJp: `梅田スカイビル`,
+                            coords: [34.7054, 135.4903],
+                            description: `173米高的双塔建筑，空中庭园展望台可360度俯瞰大阪夜景`,
+                            address: `1-1-88 Oyodonaka, Kita Ward, Osaka`,
+                            transport: `从扇町站搭地铁堺筋线至梅田站（约8分钟，¥180），步行10分钟`,
+                            duration: 120,
+                            price: `¥1,500`,
+                            hours: `09:30-22:30`,
+                            category: `attraction`,
+                            tips: `Klook可提前购买展望台门票（¥1,200）`,
+                            photos: `39楼空中庭园（360度全景）、35楼空中扶梯、夜景拍摄（日落后最佳）`,
+                            mustDo: `傍晚时分到达，同时看日落和夜景`
+                        }
+                    ]
+                },
+                {
+                    day: 3,
+                    title: `Day 3: 日本环球影城狂欢日`,
+                    theme: `主题乐园全日畅玩`,
+                    startTime: `08:00`,
+                    budget: {attractions: 19400, transport: 500, dining: 4000, shopping: 3000, accommodation: 8000},
+                    attractions: [
+                        {
+                            name: `日本环球影城`,
+                            nameEn: `Universal Studios Japan`,
+                            nameJp: `ユニバーサル・スタジオ・ジャパン`,
+                            coords: [34.6654, 135.4321],
+                            description: `超级任天堂世界和哈利波特魔法世界等人气园区，建议提前购买快速通关券`,
+                            address: `2-1-33 Sakurajima, Konohana Ward, Osaka`,
+                            transport: `从难波站搭JR大和路线至西九条站，换乘JR梦咲线至环球城站（约25分钟，¥180）`,
+                            duration: 600,
+                            price: `¥8,600-10,400`,
+                            hours: `08:30-21:00（依季节调整）`,
+                            category: `attraction`,
+                            tips: `**必须提前购买**！官网或Klook购买1日票（¥8,600-10,400）+ 快速通关券7项（¥10,800起）`,
+                            mustPlay: `超级任天堂世界（马力欧赛车）、哈利波特禁忌之旅、飞天翼龙、小小兵疯狂乘车游`,
+                            photos: `霍格沃茨城堡、马力欧城堡、小小兵乐园入口`,
+                            mustEat: `三根扫帚酒吧奶油啤酒、马力欧咖啡厅蘑菇披萨`,
+                            strategy: `开园前30分钟到达，先冲超级任天堂世界抽整理券`
+                        }
+                    ]
+                },
+                {
+                    day: 4,
+                    title: `Day 4: 前往京都 - 金阁寺与祇园`,
+                    theme: `京都初体验 - 金色传说`,
+                    startTime: `09:00`,
+                    budget: {attractions: 500, transport: 1500, dining: 4000, shopping: 1500, accommodation: 9000},
+                    attractions: [
+                        {
+                            name: `金阁寺`,
+                            nameEn: `Kinkaku-ji`,
+                            nameJp: `金閣寺`,
+                            coords: [35.0394, 135.7292],
+                            description: `京都最著名的寺庙，外墙贴金箔的舍利殿倒映在镜湖池中，美轮美奂`,
+                            address: `1 Kinkakujicho, Kita Ward, Kyoto`,
+                            transport: `从大阪难波搭阪急京都线特急至河原町站（约45分钟，¥400），转京都市巴士12/59/101/205路至金阁寺道站（约30分钟，¥230）`,
+                            duration: 120,
+                            price: `¥500`,
+                            hours: `09:00-17:00`,
+                            category: `attraction`,
+                            photos: `正门石板路池塘倒影（最佳角度）、池岸左侧斜坡、后山俯瞰、夕佳亭茶室`,
+                            bestTime: `上午9-10点光线柔和，或下午4点斜阳金光`,
+                            mustDo: `购买金箔御守（¥800）`
+                        },
+                        {
+                            name: `北野天满宫`,
+                            nameEn: `Kitano Tenmangu`,
+                            nameJp: `北野天満宮`,
+                            coords: [35.0312, 135.7353],
+                            description: `学问之神菅原道真的总本社，2-3月梅花盛开，秋季红叶美景`,
+                            address: `Bakurocho, Kamigyo Ward, Kyoto`,
+                            transport: `从金阁寺搭市巴士101/102/204路至北野天满宫前站（约10分钟，¥230）`,
+                            duration: 75,
+                            price: `免费`,
+                            hours: `05:30-17:30`,
+                            category: `attraction`,
+                            photos: `三光门、梅苑（2-3月）、红叶苑（11月）`,
+                            mustBuy: `学业御守（¥800）、梅干（特产）`
+                        },
+                        {
+                            name: `京都御所`,
+                            nameEn: `Kyoto Imperial Palace`,
+                            nameJp: `京都御所`,
+                            coords: [35.0253, 135.7621],
+                            description: `日本皇室的旧宫殿，拥有美丽的庭园和传统建筑，免费参观`,
+                            address: `3 Kyotogyoen, Kamigyo Ward, Kyoto`,
+                            transport: `从北野天满宫搭市巴士50/101路至烏丸今出川站（约15分钟，¥230），步行5分钟`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `09:00-17:00（周一休）`,
+                            category: `attraction`,
+                            photos: `紫宸殿、清涼殿、御池庭`,
+                            mustDo: `免费导览（需预约）`
+                        },
+                        {
+                            name: `锦市场`,
+                            nameEn: `Nishiki Market`,
+                            nameJp: `錦市場`,
+                            coords: [35.0050, 135.7644],
+                            description: `京都的厨房，400米长的市场有130多家店铺，售卖京都特色食材和小吃`,
+                            address: `Nishikikoji Street, Nakagyo Ward, Kyoto`,
+                            transport: `从京都御所搭地铁乌丸线至四条站（约5分钟，¥220），步行3分钟`,
+                            duration: 120,
+                            price: `¥1,000-2,000`,
+                            hours: `10:00-18:00`,
+                            category: `restaurant`,
+                            mustEat: `豆乳甜甜圈（¥300）、玉子烧（¥400）、京渍物、魚力烤海鳗串（¥800）、生蚝串（¥600）`,
+                            photos: `市场入口拱门、传统店铺、美食摊位`,
+                            restaurants: [
+                              {
+                                name: "こんなもんじゃ 豆乳甜甜圈",
+                                nameEn: "Konnamon-ja",
+                                coords: [35.0046, 135.7562],
+                                address: "京都府京都市中京区中魚屋町494",
+                                specialty: "豆乳甜甜圈、豆乳冰淇淋",
+                                price: "¥300-500",
+                                hours: "10:00-18:00",
+                                image: "https://resources.matcha-jp.com/resize/480x2000/2017/03/17-21497.webp",
+                                recommend: "现炸豆乳甜甜圈(¥300/3个)、豆乳冰淇淋(¥350)",
+                                tips: "京豆腐藤野直营店,甜甜圈外酥内软,排队人气店"
+                              },
+                              {
+                                name: "田中鸡卵",
+                                nameEn: "Tanaka Keiran",
+                                coords: [35.0050, 135.7570],
+                                address: "京都府京都市中京区富小路西入東魚屋町185",
+                                specialty: "出汁卷蛋、玉子烧",
+                                price: "¥400-800",
+                                hours: "09:00-17:00(周末至18:00)",
+                                image: "https://osaka.letsgojp.com/wp-content/uploads/2025/03/IMG_6547-1-scaled.jpg",
+                                recommend: "出汁卷蛋(¥500)、厚烧玉子(¥600)",
+                                tips: "近90年历史老店,口感绵密富有层次,甜咸适中"
+                              },
+                              {
+                                name: "錦 魚力",
+                                nameEn: "Nishiki Uoriki",
+                                coords: [35.0055, 135.7568],
+                                address: "京都市中京区錦小路通富小路西入ル北側",
+                                specialty: "鱧魚天婦罗、烤海鳗串、生蚝串",
+                                price: "¥600-1,200",
+                                hours: "10:00-18:00",
+                                image: "https://assets.funliday.com/posts/wp-content/uploads/2025/10/14152604/kyotonishigimarket_eat11_08.jpg",
+                                recommend: "鱧魚天婦罗(¥800)、烤海鳗串(¥800)、生蚝串(¥600)",
+                                tips: "老字号海鲜摊,天妇罗外酥内嫩,可搭配啤酒享用"
+                              }
+                            ]
+                        },
+                        {
+                            name: `祇园花见小路`,
+                            nameEn: `Gion Hanami-koji`,
+                            nameJp: `祇園花見小路`,
+                            coords: [35.0033, 135.7753],
+                            description: `京都最具代表性的艺伎区，石板路两旁是传统町家建筑和高级茶屋`,
+                            address: `Hanamikoji, Higashiyama Ward, Kyoto`,
+                            transport: `从锦市场步行10分钟，或搭地铁至祇园四条站（1站）`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `全天开放（傍晚5-7点最有机会遇见艺伎）`,
+                            category: `attraction`,
+                            photos: `花见小路南段石板路、传统町家门前、八坂神社灯笼`,
+                            etiquette: `请勿追逐艺伎拍照，保持距离尊重`
+                        }
+                    ]
+                },
+                {
+                    day: 5,
+                    title: `Day 5: 伏见稻荷与清水寺`,
+                    theme: `千本鸟居与古寺巡礼`,
+                    startTime: `07:00`,
+                    budget: {attractions: 400, transport: 1200, dining: 4000, shopping: 2000, accommodation: 9000},
+                    attractions: [
+                        {
+                            name: `伏见稻荷大社`,
+                            nameEn: `Fushimi Inari Taisha`,
+                            nameJp: `伏見稲荷大社`,
+                            coords: [34.9671, 135.7727],
+                            description: `全日本稻荷神社的总本宫，绵延数公里的千本朱红鸟居构成壮观景象`,
+                            address: `68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto`,
+                            transport: `从京都站搭JR奈良线至稻荷站（约5分钟，¥150），出站即达`,
+                            duration: 180,
+                            price: `免费`,
+                            hours: `全天开放（建议7:00-8:00人少）`,
+                            category: `attraction`,
+                            photos: `千本鸟居隧道（最经典）、本殿前、四辻休憩所俯瞰京都、山顶一之峰`,
+                            bestTime: `早上7-8点人最少、光线柔和`,
+                            mustDo: `爬到山顶（往返2-3小时）、购买狐狸绘马（¥500）`,
+                            mustEat: `门前稻荷寿司、烤麻糬`
+                        },
+                        {
+                            name: `清水寺`,
+                            nameEn: `Kiyomizu-dera`,
+                            nameJp: `清水寺`,
+                            coords: [34.9949, 135.7850],
+                            description: `世界遗产，建在山腰的清水舞台可俯瞰京都市景，音羽瀑布祈福灵验`,
+                            address: `1-294 Kiyomizu, Higashiyama Ward, Kyoto`,
+                            transport: `从稻荷站搭JR至京都站，转市巴士100/206路至五条坂站（约30分钟，¥230），步行10分钟`,
+                            duration: 120,
+                            price: `¥400`,
+                            hours: `06:00-18:00（夜间特别参拜期延长至21:00）`,
+                            category: `attraction`,
+                            photos: `清水舞台（主殿前）、音羽瀑布、三重塔、子安塔俯瞰舞台`,
+                            mustDo: `音羽瀑布接水祈福（学业/恋爱/长寿三选一）`
+                        },
+                        {
+                            name: `二年坂三年坂`,
+                            nameEn: `Ninenzaka & Sannenzaka`,
+                            nameJp: `二年坂・三年坂`,
+                            coords: [34.9967, 135.7808],
+                            description: `清水寺下方的石板坡道，两旁是传统商店和茶屋，充满京都古韵`,
+                            address: `Masuyacho, Higashiyama Ward, Kyoto`,
+                            transport: `从清水寺步行5分钟即达`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `10:00-18:00`,
+                            category: `attraction`,
+                            photos: `三年坂看八坂塔（最经典）、二年坂星巴克、传统町家`,
+                            mustBuy: `京都扇子、清水烧陶瓷、八桥煎饼`,
+                            mustEat: `二年坂星巴克抹茶拿铁`
+                        },
+                        {
+                            name: `八坂神社`,
+                            nameEn: `Yasaka Shrine`,
+                            nameJp: `八坂神社`,
+                            coords: [35.0036, 135.7786],
+                            description: `祇园祭的主祭神社，朱红色的楼门和舞殿在夜间点灯时格外壮观`,
+                            address: `625 Gionmachi Kitagawa, Higashiyama Ward, Kyoto`,
+                            transport: `从三年坂步行10分钟`,
+                            duration: 60,
+                            price: `免费`,
+                            hours: `全天开放`,
+                            category: `attraction`,
+                            photos: `西楼门、舞殿、夜间点灯`,
+                            mustBuy: `美容御守（¥800）`
+                        },
+                        {
+                            name: `祇园角`,
+                            nameEn: `Gion Corner`,
+                            nameJp: `祇園コーナー`,
+                            coords: [35.0028, 135.7780],
+                            description: `观赏京都传统艺能表演（茶道、花道、雅乐、狂言等）`,
+                            address: `570-2 Gionmachi Minamigawa, Higashiyama Ward, Kyoto`,
+                            transport: `从八坂神社步行3分钟`,
+                            duration: 90,
+                            price: `¥3,150`,
+                            hours: `18:00/19:00两场（需预约）`,
+                            category: `attraction`,
+                            tips: `官网或Klook提前购买（¥3,150）`,
+                            mustDo: `一次看完7种京都传统艺能`
+                        }
+                    ]
+                },
+                {
+                    day: 6,
+                    title: `Day 6: 岚山竹林与天龙寺`,
+                    theme: `岚山自然风光`,
+                    startTime: `08:00`,
+                    budget: {attractions: 1380, transport: 1500, dining: 4000, shopping: 2000, accommodation: 9000},
+                    attractions: [
+                        {
+                            name: `岚山竹林小径`,
+                            nameEn: `Arashiyama Bamboo Grove`,
+                            nameJp: `嵐山竹林の小径`,
+                            coords: [35.0171, 135.6719],
+                            description: `高耸的竹林形成绿色隧道，阳光透过竹叶洒下斑驳光影，宁静优美`,
+                            address: `Sagatenryuji Susukinobabacho, Ukyo Ward, Kyoto`,
+                            transport: `从京都站搭JR嵯峨野线至嵯峨岚山站（约15分钟，¥240），步行10分钟`,
+                            duration: 60,
+                            price: `免费`,
+                            hours: `全天开放`,
+                            category: `attraction`,
+                            photos: `竹林小径中段（最密集处）、野宫神社入口`,
+                            bestTime: `早上7-8点人少、晨光穿透竹林最美`,
+                            photoTips: `仰拍竹林天空、侧拍光影`
+                        },
+                        {
+                            name: `天龙寺`,
+                            nameEn: `Tenryu-ji`,
+                            nameJp: `天龍寺`,
+                            coords: [35.0156, 135.6739],
+                            description: `世界遗产，以曹源池庭园闻名，以岚山为背景的池泉回游式庭园美不胜收`,
+                            address: `68 Sagatenryuji Susukinobabacho, Ukyo Ward, Kyoto`,
+                            transport: `从竹林步行3分钟`,
+                            duration: 90,
+                            price: `¥500`,
+                            hours: `08:30-17:00`,
+                            category: `attraction`,
+                            photos: `曹源池庭园（从大方丈拍摄）、法堂云龙图`,
+                            mustDo: `庭园抹茶体验（¥500含和菓子）`
+                        },
+                        {
+                            name: `渡月桥`,
+                            nameEn: `Togetsukyo Bridge`,
+                            nameJp: `渡月橋`,
+                            coords: [35.0133, 135.6774],
+                            description: `岚山的标志性木桥，横跨桂川，四季景色各异，是拍照留念的绝佳地点`,
+                            address: `Sagatenryuji Susukinobabacho, Ukyo Ward, Kyoto`,
+                            transport: `从天龙寺步行5分钟`,
+                            duration: 45,
+                            price: `免费`,
+                            hours: `全天开放`,
+                            category: `attraction`,
+                            photos: `桂川河岸拍渡月桥全景、桥上拍岚山、中之岛公园`
+                        },
+                        {
+                            name: `嵯峨野小火车`,
+                            nameEn: `Sagano Romantic Train`,
+                            nameJp: `嵯峨野トロッコ列車`,
+                            coords: [35.0147, 135.6690],
+                            description: `沿保津川溪谷行驶的观光小火车，春樱秋枫时节景色绝美`,
+                            address: `Sagatenryuji Susukinobabacho, Ukyo Ward, Kyoto`,
+                            transport: `从渡月桥步行10分钟至嵯峨站`,
+                            duration: 50,
+                            price: `¥880`,
+                            hours: `09:00-16:00（每小时一班）`,
+                            category: `attraction`,
+                            tips: `**旺季必须提前购买**！官网或JR窗口提前一个月购票`,
+                            photos: `5号车厢（无窗敞篷车厢）、保津川溪谷`,
+                            route: `嵯峨→龟冈（单程），龟冈搭JR回京都`
+                        },
+                        {
+                            name: `锦市场晚餐`,
+                            nameEn: `Nishiki Market Dinner`,
+                            nameJp: `錦市場夕食`,
+                            coords: [35.0050, 135.7644],
+                            description: `回到锦市场享用晚餐，品尝京都传统美食`,
+                            address: `Nishikikoji Street, Nakagyo Ward, Kyoto`,
+                            transport: `从岚山搭岚电至四条大宫站（约25分钟，¥220），换乘地铁至四条站`,
+                            duration: 120,
+                            price: `¥2,000-3,000`,
+                            hours: `10:00-18:00（部分店铺营业至19:00）`,
+                            category: `restaurant`,
+                            mustEat: `天丼、鳗鱼饭、京都串烧`
+                        }
+                    ]
+                },
+                {
+                    day: 7,
+                    title: `Day 7: 银阁寺与哲学之道`,
+                    theme: `禅意漫步`,
+                    startTime: `08:00`,
+                    budget: {attractions: 1600, transport: 1500, dining: 4000, shopping: 1500, accommodation: 9000},
+                    attractions: [
+                        {
+                            name: `银阁寺`,
+                            nameEn: `Ginkaku-ji`,
+                            nameJp: `銀閣寺`,
+                            coords: [35.0269, 135.7983],
+                            description: `简朴的禅宗寺庙，银沙滩和观音殿展现侘寂美学，后山可俯瞰京都`,
+                            address: `2 Ginkakujicho, Sakyo Ward, Kyoto`,
+                            transport: `从京都站搭市巴士5/17/100路至银阁寺道站（约30分钟，¥230），步行10分钟`,
+                            duration: 90,
+                            price: `¥500`,
+                            hours: `08:30-17:00`,
+                            category: `attraction`,
+                            photos: `银沙滩、观音殿、后山展望台俯瞰京都`,
+                            mustDo: `枯山水庭园、后山登高`
+                        },
+                        {
+                            name: `哲学之道`,
+                            nameEn: `Philosopher's Path`,
+                            nameJp: `哲学の道`,
+                            coords: [35.0250, 135.7950],
+                            description: `沿着疏水渠的2公里散步道，春季樱花如云，秋季红叶似火`,
+                            address: `Philosopher's Walk, Sakyo Ward, Kyoto`,
+                            transport: `从银阁寺步行即达`,
+                            duration: 75,
+                            price: `免费`,
+                            hours: `全天开放`,
+                            category: `attraction`,
+                            photos: `樱花隧道（4月初）、红叶倒影（11月）、疏水渠石桥`,
+                            bestSeason: `春季樱花（3月底-4月初）、秋季红叶（11月中下旬）`
+                        },
+                        {
+                            name: `南禅寺`,
+                            nameEn: `Nanzen-ji`,
+                            nameJp: `南禅寺`,
+                            coords: [35.0116, 135.7936],
+                            description: `禅宗寺院，红砖水路阁是明治时代的引水渠，与古寺形成独特景观`,
+                            address: `Fukuchicho, Sakyo Ward, Kyoto`,
+                            transport: `从哲学之道步行15分钟，或搭市巴士至南禅寺永观堂道站`,
+                            duration: 90,
+                            price: `¥500`,
+                            hours: `08:40-17:00`,
+                            category: `attraction`,
+                            photos: `三门（日本三大门之一）、水路阁拱桥、方丈庭园`,
+                            mustDo: `登三门眺望京都、枯山水庭园`
+                        },
+                        {
+                            name: `平安神宫`,
+                            nameEn: `Heian Shrine`,
+                            nameJp: `平安神宮`,
+                            coords: [35.0162, 135.7825],
+                            description: `朱红色大鸟居高24米，神苑四季花卉美景，春季垂樱尤为壮观`,
+                            address: `Okazaki Nishitennocho, Sakyo Ward, Kyoto`,
+                            transport: `从南禅寺步行15分钟，或搭市巴士至冈崎公园站`,
+                            duration: 75,
+                            price: `¥600`,
+                            hours: `06:00-18:00`,
+                            category: `attraction`,
+                            photos: `应天门、大鸟居、神苑垂樱`
+                        },
+                        {
+                            name: `宇治平等院`,
+                            nameEn: `Byodo-in`,
+                            nameJp: `平等院`,
+                            coords: [34.8894, 135.8076],
+                            description: `世界遗产，凤凰堂是日本10円硬币的图案，抹茶之乡宇治的文化瑰宝`,
+                            address: `116 Uji Renge, Uji, Kyoto`,
+                            transport: `从京都站搭JR奈良线至宇治站（约20分钟，¥240），步行10分钟`,
+                            duration: 120,
+                            price: `¥600`,
+                            hours: `08:30-17:30`,
+                            category: `attraction`,
+                            photos: `凤凰堂倒影（池塘对岸）、博物馆`,
+                            mustEat: `中村藤吉本店抹茶甜点（¥1,500）`
+                        }
+                    ]
+                },
+                {
+                    day: 8,
+                    title: `Day 8: 奈良一日游 - 与鹿同游`,
+                    theme: `与神的使者亲密接触`,
+                    startTime: `08:30`,
+                    budget: {attractions: 1700, transport: 2000, dining: 3500, shopping: 2000, accommodation: 9000},
+                    attractions: [
+                        {
+                            name: `奈良公园`,
+                            nameEn: `Nara Park`,
+                            nameJp: `奈良公園`,
+                            coords: [34.6851, 135.8431],
+                            description: `超过1200只野生鹿自由漫步，可购买鹿仙贝喂食，鹿会鞠躬致谢`,
+                            address: `Nara Park, Nara`,
+                            transport: `从京都站搭近铁奈良线特急至近铁奈良站（约45分钟，¥640），步行5分钟`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `全天开放`,
+                            category: `attraction`,
+                            caution: `只喂鹿仙贝（¥200/束10片）、快速递出、喂完张开双手示意、避开春季母鹿护幼期和秋季发情期、看管好随身物品`,
+                            bestTime: `上午10点前鹿较温顺`,
+                            photos: `鹿群聚集处、鹿鞠躬瞬间`
+                        },
+                        {
+                            name: `东大寺`,
+                            nameEn: `Todai-ji`,
+                            nameJp: `東大寺`,
+                            coords: [34.6890, 135.8398],
+                            description: `世界最大的木造建筑，内有15米高的青铜大佛，气势恢宏`,
+                            address: `406-1 Zoshicho, Nara`,
+                            transport: `从奈良公园步行10分钟`,
+                            duration: 120,
+                            price: `¥600`,
+                            hours: `07:30-17:30`,
+                            category: `attraction`,
+                            photos: `南大门（仁王像）、大佛殿正面、大佛侧面`,
+                            mustDo: `钻大佛鼻孔柱洞（祈求智慧）`
+                        },
+                        {
+                            name: `春日大社`,
+                            nameEn: `Kasuga Taisha`,
+                            nameJp: `春日大社`,
+                            coords: [34.6818, 135.8485],
+                            description: `世界遗产，参道两旁和殿内有3000多座石灯笼和铜灯笼，神秘庄严`,
+                            address: `160 Kasuganocho, Nara`,
+                            transport: `从东大寺步行15分钟`,
+                            duration: 90,
+                            price: `¥500`,
+                            hours: `06:30-17:30`,
+                            category: `attraction`,
+                            photos: `石灯笼参道、朱红色回廊、万灯笼（2月/8月特别点灯）`,
+                            mustBuy: `鹿御守（¥800）`
+                        },
+                        {
+                            name: `奈良町`,
+                            nameEn: `Naramachi`,
+                            nameJp: `ならまち`,
+                            coords: [34.6790, 135.8298],
+                            description: `保存完好的江户时代町家街区，有传统工艺品店和和菓子老铺`,
+                            address: `Naramachi, Nara`,
+                            transport: `从春日大社步行15分钟，或搭巴士至近铁奈良站步行5分钟`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `10:00-18:00`,
+                            category: `attraction`,
+                            photos: `格子町家、传统店铺门面`,
+                            mustBuy: `奈良墨、奈良漆器`,
+                            mustEat: `柿叶寿司、大佛布丁`
+                        }
+                    ]
+                },
+                {
+                    day: 9,
+                    title: `Day 9: 大阪购物美食日`,
+                    theme: `血拼与美食探索`,
+                    startTime: `09:00`,
+                    budget: {attractions: 2300, transport: 1000, dining: 6000, shopping: 5000, accommodation: 8000},
+                    attractions: [
+                        {
+                            name: `黑门市场早餐`,
+                            nameEn: `Kuromon Market Breakfast`,
+                            nameJp: `黒門市場朝食`,
+                            coords: [34.6663, 135.5067],
+                            description: `再访黑门市场，享用新鲜海鲜早餐`,
+                            address: `2-4-1 Nipponbashi, Chuo Ward, Osaka`,
+                            transport: `从难波站步行10分钟`,
+                            duration: 90,
+                            price: `¥2,000-3,000`,
+                            hours: `09:00-17:00`,
+                            category: `restaurant`,
+                            mustEat: `海鲜丼、生蚝、海胆`
+                        },
+                        {
+                            name: `阿倍野HARUKAS`,
+                            nameEn: `Abeno Harukas`,
+                            nameJp: `あべのハルカス`,
+                            coords: [34.6459, 135.5140],
+                            description: `日本最高摩天大楼（300米），观景台可360度俯瞰大阪全景`,
+                            address: `1-1-43 Abenosuji, Abeno Ward, Osaka`,
+                            transport: `从黑门市场搭地铁至天王寺站（约10分钟，¥230）`,
+                            duration: 120,
+                            price: `¥1,500`,
+                            hours: `09:00-22:00`,
+                            category: `attraction`,
+                            tips: `Klook提前购买（¥1,200）`,
+                            photos: `60楼展望台、58楼天空庭园`
+                        },
+                        {
+                            name: `新世界与通天阁`,
+                            nameEn: `Shinsekai & Tsutenkaku`,
+                            nameJp: `新世界・通天閣`,
+                            coords: [34.6523, 135.5063],
+                            description: `昭和怀旧氛围的下町区域，通天阁是大阪的标志，周边有众多串炸店`,
+                            address: `Ebisuhigashi, Naniwa Ward, Osaka`,
+                            transport: `从天王寺站步行10分钟`,
+                            duration: 150,
+                            price: `¥800`,
+                            hours: `10:00-20:00`,
+                            category: `attraction`,
+                            photos: `通天阁塔下、新世界拱门、串炸店招牌`,
+                            mustEat: `元祖串炸達摩（¥2,000套餐）、炸串不可二度沾酱`
+                        },
+                        {
+                            name: `心斋桥购物`,
+                            nameEn: `Shinsaibashi Shopping`,
+                            nameJp: `心斎橋ショッピング`,
+                            coords: [34.6718, 135.5023],
+                            description: `大阪最繁华的购物街，采购药妆、服饰、伴手礼`,
+                            address: `Shinsaibashisuji, Chuo Ward, Osaka`,
+                            transport: `从新世界搭地铁至心斋桥站（约15分钟，¥230）`,
+                            duration: 180,
+                            price: `免费`,
+                            hours: `10:00-21:00`,
+                            category: `attraction`,
+                            mustBuy: `松本清药妆、大丸百货、UNIQLO`
+                        },
+                        {
+                            name: `道顿堀晚餐`,
+                            nameEn: `Dotonbori Dinner`,
+                            nameJp: `道頓堀夕食`,
+                            coords: [34.6686, 135.5025],
+                            description: `道顿堀美食街晚餐`,
+                            address: `Dotonbori, Chuo Ward, Osaka`,
+                            transport: `从心斋桥步行5分钟`,
+                            duration: 120,
+                            price: `¥3,000-5,000`,
+                            hours: `17:00-23:00`,
+                            category: `restaurant`,
+                            mustEat: `一兰拉面（¥980）、板前烧肉一斗黑毛和牛（¥5,000-8,000）`
+                        }
+                    ]
+                },
+                {
+                    day: 10,
+                    title: `Day 10: 神户一日游`,
+                    theme: `港口城市风情与神户牛`,
+                    startTime: `09:00`,
+                    budget: {attractions: 2000, transport: 1500, dining: 12000, shopping: 3000, accommodation: 8000},
+                    attractions: [
+                        {
+                            name: `神户港`,
+                            nameEn: `Kobe Port`,
+                            nameJp: `神戸港`,
+                            coords: [34.6851, 135.1862],
+                            description: `美丽的海港风景，神户塔和摩赛克广场是地标，可乘船游览`,
+                            address: `Kobe Port, Chuo Ward, Kobe`,
+                            transport: `从大阪难波搭阪神电车至元町站（约40分钟，¥320），步行10分钟`,
+                            duration: 120,
+                            price: `免费`,
+                            hours: `全天开放`,
+                            category: `attraction`,
+                            photos: `神户塔、摩赛克广场摩天轮、港口夜景`
+                        },
+                        {
+                            name: `神户牛排午餐`,
+                            nameEn: `Kobe Beef Lunch`,
+                            nameJp: `神戸ビーフランチ`,
+                            coords: [34.6901, 135.1955],
+                            description: `品尝世界顶级的神户牛肉，入口即化的口感令人难忘`,
+                            address: `Kitanagasadori, Chuo Ward, Kobe`,
+                            transport: `从神户港步行15分钟至三宫站附近`,
+                            duration: 120,
+                            price: `¥8,000-15,000`,
+                            hours: `11:00-22:00`,
+                            category: `restaurant`,
+                            recommend: `Mouriya本店（¥10,000套餐）、神户牛排Ishida（¥12,000套餐）`,
+                            mustOrder: `A5神户牛排套餐`,
+                            tips: `建议提前1-2天预约`
+                        },
+                        {
+                            name: `北野异人馆街`,
+                            nameEn: `Kitano Ijinkan`,
+                            nameJp: `北野異人館街`,
+                            coords: [34.6995, 135.1900],
+                            description: `明治时代外国人居住的欧式洋房街区，充满异国情调`,
+                            address: `Kitanocho, Chuo Ward, Kobe`,
+                            transport: `从三宫站步行15分钟，或搭City Loop巴士至北野异人馆站`,
+                            duration: 120,
+                            price: `¥500-1,500`,
+                            hours: `09:00-18:00`,
+                            category: `attraction`,
+                            photos: `风见鸡馆、萌黄馆、英国馆`,
+                            recommend: `异人馆3馆券（¥1,400）`
+                        },
+                        {
+                            name: `神户中华街南京町`,
+                            nameEn: `Nankinmachi Chinatown`,
+                            nameJp: `南京町`,
+                            coords: [34.6888, 135.1910],
+                            description: `日本三大中华街之一，品尝中华料理和小吃`,
+                            address: `Sakaemachidori, Chuo Ward, Kobe`,
+                            transport: `从北野异人馆步行20分钟，或搭地铁至元町站`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `10:00-20:00`,
+                            category: `attraction`,
+                            mustEat: `老祥记猪肉包、元祖豚馒头`,
+                            photos: `南京町广场、长安门`
+                        }
+                    ]
+                },
+                {
+                    day: 11,
+                    title: `Day 11: 姬路城`,
+                    theme: `日本第一名城`,
+                    startTime: `09:00`,
+                    budget: {attractions: 1310, transport: 3500, dining: 3000, shopping: 1500, accommodation: 8000},
+                    attractions: [
+                        {
+                            name: `姬路城`,
+                            nameEn: `Himeji Castle`,
+                            nameJp: `姫路城`,
+                            coords: [34.8394, 134.6939],
+                            description: `日本国宝，世界遗产，保存最完整的日本城郭，白色外墙如白鹭展翅`,
+                            address: `68 Honmachi, Himeji, Hyogo`,
+                            transport: `从大阪难波搭JR神户线至姬路站（约70分钟，¥1,520），步行15分钟`,
+                            duration: 180,
+                            price: `¥1,000`,
+                            hours: `09:00-17:00（夏季延长至18:00）`,
+                            category: `attraction`,
+                            tips: `旺季建议提前购买（官网或Klook）`,
+                            photos: `三之丸广场正面、西之丸庭园、天守阁最上层`,
+                            mustDo: `登天守阁6层、参观千姬居所西之丸`
+                        },
+                        {
+                            name: `好古园`,
+                            nameEn: `Koko-en Garden`,
+                            nameJp: `好古園`,
+                            coords: [34.8383, 134.6918],
+                            description: `姬路城西侧的日本庭园，九个风格各异的庭院，可在茶室品茶赏景`,
+                            address: `68 Honmachi, Himeji, Hyogo`,
+                            transport: `从姬路城步行3分钟`,
+                            duration: 90,
+                            price: `¥310`,
+                            hours: `09:00-17:00`,
+                            category: `attraction`,
+                            photos: `御屋敷之庭、竹之庭、茶室`,
+                            mustDo: `活水轩抹茶体验（¥500）`
+                        },
+                        {
+                            name: `姬路站周边购物`,
+                            nameEn: `Himeji Station Shopping`,
+                            nameJp: `姫路駅ショッピング`,
+                            coords: [34.8275, 134.6908],
+                            description: `姬路站附近的商店街和百货公司`,
+                            address: `Himeji Station Area`,
+                            transport: `从好古园步行15分钟回姬路站`,
+                            duration: 120,
+                            price: `免费`,
+                            hours: `10:00-20:00`,
+                            category: `attraction`,
+                            mustBuy: `姬路特产播州素面、姬路城模型`
+                        }
+                    ]
+                },
+                {
+                    day: 12,
+                    title: `Day 12: 大阪海游馆与港区`,
+                    theme: `海洋世界探索`,
+                    startTime: `09:30`,
+                    budget: {attractions: 3200, transport: 1000, dining: 4500, shopping: 2000, accommodation: 8000},
+                    attractions: [
+                        {
+                            name: `大阪海游馆`,
+                            nameEn: `Osaka Aquarium Kaiyukan`,
+                            nameJp: `海遊館`,
+                            coords: [34.6546, 135.4290],
+                            description: `世界最大级别的水族馆之一，巨大的太平洋水槽有鲸鲨等海洋生物`,
+                            address: `1-1-10 Kaigandori, Minato Ward, Osaka`,
+                            transport: `从难波站搭地铁御堂筋线至本町站，换乘中央线至大阪港站（约20分钟，¥280），步行5分钟`,
+                            duration: 150,
+                            price: `¥2,400`,
+                            hours: `10:00-20:00`,
+                            category: `attraction`,
+                            tips: `Klook提前购买（¥2,200）`,
+                            photos: `鲸鲨水槽、触摸池、水母隧道`
+                        },
+                        {
+                            name: `天保山摩天轮`,
+                            nameEn: `Tempozan Ferris Wheel`,
+                            nameJp: `天保山大観覧車`,
+                            coords: [34.6551, 135.4298],
+                            description: `曾是世界最大的摩天轮，可俯瞰大阪湾和市区全景`,
+                            address: `1-1-10 Kaigandori, Minato Ward, Osaka`,
+                            transport: `从海游馆步行3分钟`,
+                            duration: 60,
+                            price: `¥800`,
+                            hours: `10:00-22:00`,
+                            category: `attraction`,
+                            photos: `摩天轮内俯瞰大阪湾、夜景`
+                        },
+                        {
+                            name: `天保山市场街`,
+                            nameEn: `Tempozan Marketplace`,
+                            nameJp: `天保山マーケットプレース`,
+                            coords: [34.6548, 135.4295],
+                            description: `港区购物中心，有美食街和纪念品店`,
+                            address: `1-1-10 Kaigandori, Minato Ward, Osaka`,
+                            transport: `从摩天轮步行1分钟`,
+                            duration: 90,
+                            price: `免费`,
+                            hours: `11:00-20:00`,
+                            category: `attraction`,
+                            mustEat: `大阪名物章鱼烧、大阪烧`
+                        },
+                        {
+                            name: `道顿堀美食街晚餐`,
+                            nameEn: `Dotonbori Dinner`,
+                            nameJp: `道頓堀夕食`,
+                            coords: [34.6686, 135.5025],
+                            description: `返回道顿堀享用晚餐`,
+                            address: `Dotonbori, Chuo Ward, Osaka`,
+                            transport: `从大阪港站搭地铁回难波站（约20分钟）`,
+                            duration: 120,
+                            price: `¥2,000-4,000`,
+                            hours: `17:00-23:00`,
+                            category: `restaurant`
+                        }
+                    ]
+                },
+                {
+                    day: 13,
+                    title: `Day 13: 前往东京迪士尼`,
+                    theme: `大阪→东京，迪士尼梦幻之旅`,
+                    startTime: `06:00`,
+                    budget: {attractions: 21770, transport: 14090, dining: 3000, shopping: 2000, accommodation: 12000},
+                    attractions: [
+                        {
+                            name: `大阪→东京`,
+                            nameEn: `Osaka to Tokyo`,
+                            nameJp: `大阪→東京`,
+                            coords: [34.7024, 135.4959],
+                            description: `搭乘新干线从大阪前往东京`,
+                            address: `Shin-Osaka Station to Tokyo Station`,
+                            transport: `从难波搭地铁至新大阪站，搭乘东海道新干线至东京站（约2.5小时，¥13,870）`,
+                            duration: 180,
+                            price: `¥13,870`,
+                            hours: `06:00-23:00`,
+                            category: `transport`,
+                            tips: `**必须提前购买**！JR官网或旅行社购买JR Pass（7日券¥29,650）`
+                        },
+                        {
+                            name: `东京迪士尼乐园`,
+                            nameEn: `Tokyo Disneyland`,
+                            nameJp: `東京ディズニーランド`,
+                            coords: [35.6329, 139.8804],
+                            description: `日本最受欢迎的主题乐园，梦幻王国充满迪士尼魔法`,
+                            address: `1-1 Maihama, Urayasu, Chiba 279-0031`,
+                            transport: `从东京站搭JR京叶线至舞滨站（约15分钟，¥220），步行5分钟`,
+                            duration: 540,
+                            price: `¥7,900-10,900`,
+                            hours: `08:00-22:00（依季节调整）`,
+                            category: `attraction`,
+                            tips: `**必须提前购买**！官网购买1日票（¥7,900-10,900）+ 快速通行证`,
+                            mustPlay: `美女与野兽城堡、飞溅山、巴斯光年星际历险、加勒比海盗`,
+                            photos: `灰姑娘城堡、世界市集、花车游行`,
+                            mustEat: `波里尼西亚草坪餐厅、米奇华夫饼`,
+                            strategy: `开园前30分钟到达，先冲美女与野兽抽快速通行证`
+                        }
+                    ]
+                },
+                {
+                    day: 14,
+                    title: `Day 14: 东京迪士尼海洋与返程`,
+                    theme: `迪士尼海洋冒险`,
+                    startTime: `08:00`,
+                    budget: {attractions: 7900, transport: 15260, dining: 2000, shopping: 3000, accommodation: 0},
+                    attractions: [
+                        {
+                            name: `东京迪士尼海洋`,
+                            nameEn: `Tokyo DisneySea`,
+                            nameJp: `東京ディズニーシー`,
+                            coords: [35.6267, 139.8836],
+                            description: `全球唯一的海洋主题迪士尼乐园，更适合成人的刺激项目`,
+                            address: `1-13 Maihama, Urayasu, Chiba 279-0031`,
+                            transport: `从舞滨站搭迪士尼度假区线至东京迪士尼海洋站（约5分钟，¥260）`,
+                            duration: 480,
+                            price: `¥7,900-10,900`,
+                            hours: `08:00-22:00`,
+                            category: `attraction`,
+                            tips: `**必须提前购买**！官网购买1日票（¥7,900-10,900）`,
+                            mustPlay: `惊魂古塔、地心探险之旅、忿怒双神、玩具总动员疯狂游戏屋`,
+                            photos: `地中海港湾、神秘岛火山、美国海滨`,
+                            mustEat: `火山餐厅咖喱、达菲熊包子`
+                        },
+                        {
+                            name: `东京→关西机场`,
+                            nameEn: `Tokyo to Kansai Airport`,
+                            nameJp: `東京→関西空港`,
+                            coords: [35.6812, 139.7671],
+                            description: `从东京返回关西机场`,
+                            address: `Tokyo Station to Kansai Airport`,
+                            transport: `从东京站搭新干线至新大阪站（约2.5小时），换乘JR或南海电铁至关西机场（约1小时）`,
+                            duration: 240,
+                            price: `¥15,000`,
+                            hours: `全天`,
+                            category: `transport`,
+                            note: `建议预留充足时间，提前3小时到达机场`
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let currentTab = `itinerary`;
+        let map;
+        let budgetChart;
+        let categoryChart;
+        let timelineChart;
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll(`.tab`).forEach(tab => tab.classList.remove(`active`));
+            document.querySelectorAll(`.content-section`).forEach(section => section.classList.remove(`active`));
+            
+            event.target.classList.add(`active`);
+            document.getElementById(`${tabName}-section`).classList.add(`active`);
+
+            if (tabName === `map` && !map) {
+                initMap();
+            }
+            if (tabName === `budget` && !budgetChart) {
+                initBudgetCharts();
+            }
+            if (tabName === `summary`) {
+                updateSummary();
+                if (!timelineChart) {
+                    initTimelineChart();
+                }
+            }
+        }
+
+        function calculateTime(startTime, duration) {
+            const [hours, minutes] = startTime.split(`:`).map(Number);
+            const totalMinutes = hours * 60 + minutes + duration;
+            const newHours = Math.floor(totalMinutes / 60) % 24;
+            const newMinutes = totalMinutes % 60;
+            return `${String(newHours).padStart(2, `0`)}:${String(newMinutes).padStart(2, `0`)}`;
+        }
+
+        function renderItinerary() {
+            const container = document.getElementById(`itinerary-container`);
+            container.innerHTML = ``;
+
+            itineraryData.days.forEach(day => {
+                let currentTime = day.startTime;
+                const dayCard = document.createElement(`div`);
+                dayCard.className = `day-card`;
+                dayCard.innerHTML = `
+                    <div class="day-header">
+                        <div>
+                            <div class="day-title">${day.title}</div>
+                            <div class="day-theme">🎯 ${day.theme}</div>
+                        </div>
+                    </div>
+                    <div class="day-budget">
+                        <div class="budget-item">
+                            <span class="budget-icon">🎫</span>
+                            <div>
+                                <div class="budget-label">景点门票</div>
+                                <div class="budget-value">¥${day.budget.attractions.toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-icon">🚇</span>
+                            <div>
+                                <div class="budget-label">交通费用</div>
+                                <div class="budget-value">¥${day.budget.transport.toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-icon">🍜</span>
+                            <div>
+                                <div class="budget-label">餐饮美食</div>
+                                <div class="budget-value">¥${day.budget.dining.toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-icon">🛍️</span>
+                            <div>
+                                <div class="budget-label">购物娱乐</div>
+                                <div class="budget-value">¥${day.budget.shopping.toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div class="budget-item">
+                            <span class="budget-icon">🏨</span>
+                            <div>
+                                <div class="budget-label">酒店住宿</div>
+                                <div class="budget-value">¥${day.budget.accommodation.toLocaleString()}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="attractions-list" id="attractions-day-${day.day}"></div>
+                `;
+
+                const attractionsList = dayCard.querySelector(`#attractions-day-${day.day}`);
+                
+                day.attractions.forEach((attraction, index) => {
+                    const startTime = currentTime;
+                    const endTime = calculateTime(currentTime, attraction.duration);
+                    currentTime = endTime;
+
+                    const attractionCard = document.createElement(`div`);
+                    attractionCard.className = `attraction-card`;
+                    attractionCard.innerHTML = `
+                        <div class="attraction-header">
+                            <div>
+                                <div class="attraction-title">${attraction.name}</div>
+                                <div class="attraction-subtitle">${attraction.nameEn} / ${attraction.nameJp}</div>
+                            </div>
+                            <div class="attraction-time" contenteditable="true" data-day="${day.day}" data-index="${index}">
+                                ${startTime} - ${endTime}
+                            </div>
+                        </div>
+                        <div class="attraction-description">${attraction.description}</div>
+${attraction.restaurants ? `
+  <div class="restaurants-section" style="margin-top: 24px;">
+    <div class="restaurants-title" style="font-size: 18px; font-weight: 600; color: #2d3748; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 24px;">🍜</span>
+      <span>必吃美食推荐</span>
+    </div>
+    ${attraction.restaurants.map(restaurant => `
+      <div class="restaurant-card" style="background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%); border-radius: 12px; padding: 20px; margin-bottom: 16px; border-left: 4px solid #ed8936;">
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <div style="flex-shrink: 0;">
+            <img src="${restaurant.image}" alt="${restaurant.name}" style="width: 150px; height: 150px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+          </div>
+          <div style="flex: 1; min-width: 200px;">
+            <div style="font-size: 18px; font-weight: 600; color: #2d3748; margin-bottom: 4px;">${restaurant.name}</div>
+            <div style="font-size: 13px; color: #718096; margin-bottom: 12px;">${restaurant.nameEn}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+              <div style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #4a5568;">
+                <span>🍽️</span>
+                <span>${restaurant.specialty}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #4a5568;">
+                <span>💰</span>
+                <span>${restaurant.price}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #4a5568;">
+                <span>🕐</span>
+                <span>${restaurant.hours}</span>
+              </div>
+            </div>
+            <div style="background: white; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+              <div style="font-size: 13px; font-weight: 600; color: #c53030; margin-bottom: 4px;">⭐ 推荐菜品</div>
+              <div style="font-size: 13px; color: #4a5568;">${restaurant.recommend}</div>
+            </div>
+            ${restaurant.tips ? `
+              <div style="background: #ebf8ff; padding: 10px; border-radius: 8px; margin-bottom: 12px;">
+                <div style="font-size: 12px; color: #2c5282;">💡 ${restaurant.tips}</div>
+              </div>
+            ` : ''}
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="navigate-btn" onclick="openGoogleMaps(${restaurant.coords[0]}, ${restaurant.coords[1]}, '${restaurant.name.replace(/'/g, "\\'")}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                导航到此店
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #718096;">
+          <span>📍</span> ${restaurant.address}
+        </div>
+      </div>
+    `).join('')}
+  </div>
+` : ''}
+
+                        <div class="attraction-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📍</span>
+                                <span>${attraction.address}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🚇</span>
+                                <span>${attraction.transport}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">⏱️</span>
+                                <span>${attraction.duration}分钟</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">💰</span>
+                                <span>${attraction.price}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🕐</span>
+                                <span>${attraction.hours}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🏷️</span>
+                                <span class="category-badge category-${attraction.category}">
+                                    ${attraction.category === `attraction` ? `景点` : attraction.category === `restaurant` ? `美食` : `交通`}
+                                </span>
+                            </div>
+                        </div>
+                        ${attraction.mustEat ? `
+                            <div class="highlight-section">
+                                <div class="highlight-title">🍽️ 必吃美食</div>
+                                <div class="highlight-content">${attraction.mustEat}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.mustBuy ? `
+                            <div class="highlight-section">
+                                <div class="highlight-title">🛍️ 必买推荐</div>
+                                <div class="highlight-content">${attraction.mustBuy}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.mustPlay ? `
+                            <div class="highlight-section">
+                                <div class="highlight-title">🎢 必玩项目</div>
+                                <div class="highlight-content">${attraction.mustPlay}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.mustDo ? `
+                            <div class="highlight-section">
+                                <div class="highlight-title">✨ 必体验</div>
+                                <div class="highlight-content">${attraction.mustDo}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.photos ? `
+                            <div class="info-section">
+                                <div class="info-title">📸 最佳拍照点</div>
+                                <div class="info-content">${attraction.photos}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.tips ? `
+                            <div class="info-section">
+                                <div class="info-title">💡 温馨提示</div>
+                                <div class="info-content">${attraction.tips}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.strategy ? `
+                            <div class="info-section">
+                                <div class="info-title">🎯 游玩攻略</div>
+                                <div class="info-content">${attraction.strategy}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.bestTime ? `
+                            <div class="info-section">
+                                <div class="info-title">⏰ 最佳时间</div>
+                                <div class="info-content">${attraction.bestTime}</div>
+                            </div>
+                        ` : ``}
+                        ${attraction.caution ? `
+                            <div class="info-section">
+                                <div class="info-title">⚠️ 注意事项</div>
+                                <div class="info-content">${attraction.caution}</div>
+                            </div>
+                        ` : ``}
+                        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+                            <button class="navigate-btn" onclick="openGoogleMaps(${attraction.coords[0]}, ${attraction.coords[1]}, '${attraction.name.replace(/'/g, "\\'")}')">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                导航到此地
+                            </button>
+                        </div>
+                    `;
+                    attractionsList.appendChild(attractionCard);
+                });
+
+                new Sortable(attractionsList, {
+                    animation: 150,
+                    handle: `.attraction-card`,
+                    onEnd: function(evt) {
+                        const dayIndex = day.day - 1;
+                        const movedItem = itineraryData.days[dayIndex].attractions.splice(evt.oldIndex, 1)[0];
+                        itineraryData.days[dayIndex].attractions.splice(evt.newIndex, 0, movedItem);
+                        renderItinerary();
+                    }
+                });
+
+                container.appendChild(dayCard);
+            });
+
+            document.querySelectorAll(`.attraction-time`).forEach(timeEl => {
+                timeEl.addEventListener(`blur`, function() {
+                    const dayIndex = parseInt(this.dataset.day) - 1;
+                    const attrIndex = parseInt(this.dataset.index);
+                    const newTime = this.textContent.trim().split(` - `)[0];
+                    itineraryData.days[dayIndex].startTime = newTime;
+                    renderItinerary();
+                });
+            });
+        }
+
+        function initMap() {
+            map = L.map(`map`).setView([35.0116, 135.7681], 10);
+            
+            L.tileLayer(`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`, {
+                attribution: `© OpenStreetMap contributors`
+            }).addTo(map);
+
+            const colors = {
+                attraction: `#38b2ac`,
+                restaurant: `#ed8936`,
+                transport: `#4299e1`
+            };
+
+            itineraryData.days.forEach(day => {
+                day.attractions.forEach(attraction => {
+                    const marker = L.circleMarker(attraction.coords, {
+                        radius: 8,
+                        fillColor: colors[attraction.category],
+                        color: `white`,
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).addTo(map);
+
+                    const categoryText = attraction.category === `attraction` ? `景点` : 
+                                       attraction.category === `restaurant` ? `美食` : `交通`;
+
+                    marker.bindPopup(`
+                        <div class="popup-title">${attraction.name}</div>
+                        <div class="popup-subtitle">${attraction.nameEn}</div>
+                        <div class="popup-subtitle">${attraction.nameJp}</div>
+                        <div style="margin-top: 8px; font-size: 13px; color: #4a5568;">
+                            📍 ${attraction.address}<br>
+                            💰 ${attraction.price}<br>
+                            ⏱️ ${attraction.duration}分钟
+                        </div>
+                        <div class="category-badge category-${attraction.category}">${categoryText}</div>
+                    `);
+                });
+            });
+        }
+
+        function initBudgetCharts() {
+            const ctx1 = document.getElementById(`budgetChart`).getContext(`2d`);
+            const ctx2 = document.getElementById(`categoryChart`).getContext(`2d`);
+
+            const labels = itineraryData.days.map(d => `Day ${d.day}`);
+            const attractionsData = itineraryData.days.map(d => d.budget.attractions);
+            const transportData = itineraryData.days.map(d => d.budget.transport);
+            const diningData = itineraryData.days.map(d => d.budget.dining);
+            const shoppingData = itineraryData.days.map(d => d.budget.shopping);
+            const accommodationData = itineraryData.days.map(d => d.budget.accommodation);
+
+            budgetChart = new Chart(ctx1, {
+                type: `bar`,
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: `景点门票`,
+                            data: attractionsData,
+                            backgroundColor: `rgba(102, 126, 234, 0.8)`,
+                            borderColor: `rgba(102, 126, 234, 1)`,
+                            borderWidth: 2
+                        },
+                        {
+                            label: `交通费用`,
+                            data: transportData,
+                            backgroundColor: `rgba(66, 153, 225, 0.8)`,
+                            borderColor: `rgba(66, 153, 225, 1)`,
+                            borderWidth: 2
+                        },
+                        {
+                            label: `餐饮美食`,
+                            data: diningData,
+                            backgroundColor: `rgba(237, 137, 54, 0.8)`,
+                            borderColor: `rgba(237, 137, 54, 1)`,
+                            borderWidth: 2
+                        },
+                        {
+                            label: `购物娱乐`,
+                            data: shoppingData,
+                            backgroundColor: `rgba(56, 178, 172, 0.8)`,
+                            borderColor: `rgba(56, 178, 172, 1)`,
+                            borderWidth: 2
+                        },
+                        {
+                            label: `酒店住宿`,
+                            data: accommodationData,
+                            backgroundColor: `rgba(159, 122, 234, 0.8)`,
+                            borderColor: `rgba(159, 122, 234, 1)`,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: `top`,
+                            labels: {
+                                font: {
+                                    family: `'Noto Sans SC', 'Poppins', sans-serif`,
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ¥${context.parsed.y.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return `¥${value.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const totalAttractions = attractionsData.reduce((a, b) => a + b, 0);
+            const totalTransport = transportData.reduce((a, b) => a + b, 0);
+            const totalDining = diningData.reduce((a, b) => a + b, 0);
+            const totalShopping = shoppingData.reduce((a, b) => a + b, 0);
+            const totalAccommodation = accommodationData.reduce((a, b) => a + b, 0);
+
+            categoryChart = new Chart(ctx2, {
+                type: `doughnut`,
+                data: {
+                    labels: [`景点门票`, `交通费用`, `餐饮美食`, `购物娱乐`, `酒店住宿`],
+                    datasets: [{
+                        data: [totalAttractions, totalTransport, totalDining, totalShopping, totalAccommodation],
+                        backgroundColor: [
+                            `rgba(102, 126, 234, 0.8)`,
+                            `rgba(66, 153, 225, 0.8)`,
+                            `rgba(237, 137, 54, 0.8)`,
+                            `rgba(56, 178, 172, 0.8)`,
+                            `rgba(159, 122, 234, 0.8)`
+                        ],
+                        borderColor: [
+                            `rgba(102, 126, 234, 1)`,
+                            `rgba(66, 153, 225, 1)`,
+                            `rgba(237, 137, 54, 1)`,
+                            `rgba(56, 178, 172, 1)`,
+                            `rgba(159, 122, 234, 1)`
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: `right`,
+                            labels: {
+                                font: {
+                                    family: `'Noto Sans SC', 'Poppins', sans-serif`,
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return `${context.label}: ¥${context.parsed.toLocaleString()} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateSummary() {
+            let totalBudget = 0;
+            let attractionTotal = 0;
+            let transportTotal = 0;
+            let diningTotal = 0;
+            let accommodationTotal = 0;
+
+            itineraryData.days.forEach(day => {
+                totalBudget += day.budget.attractions + day.budget.transport + day.budget.dining + 
+                              day.budget.shopping + day.budget.accommodation;
+                attractionTotal += day.budget.attractions;
+                transportTotal += day.budget.transport;
+                diningTotal += day.budget.dining;
+                accommodationTotal += day.budget.accommodation;
+            });
+
+            const avgBudget = totalBudget / itineraryData.days.length;
+
+            document.getElementById(`totalBudget`).textContent = `¥${totalBudget.toLocaleString()}`;
+            document.getElementById(`avgBudget`).textContent = `¥${Math.round(avgBudget).toLocaleString()}`;
+            document.getElementById(`attractionTotal`).textContent = `¥${attractionTotal.toLocaleString()}`;
+            document.getElementById(`transportTotal`).textContent = `¥${transportTotal.toLocaleString()}`;
+            document.getElementById(`diningTotal`).textContent = `¥${diningTotal.toLocaleString()}`;
+            document.getElementById(`accommodationTotal`).textContent = `¥${accommodationTotal.toLocaleString()}`;
+        }
+
+        function initTimelineChart() {
+            const ctx = document.getElementById(`timelineChart`).getContext(`2d`);
+            const labels = itineraryData.days.map(d => `Day ${d.day}`);
+            const attractionCounts = itineraryData.days.map(d => d.attractions.length);
+            const totalDurations = itineraryData.days.map(d => 
+                d.attractions.reduce((sum, a) => sum + a.duration, 0)
+            );
+
+            timelineChart = new Chart(ctx, {
+                type: `line`,
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: `景点数量`,
+                            data: attractionCounts,
+                            borderColor: `rgba(102, 126, 234, 1)`,
+                            backgroundColor: `rgba(102, 126, 234, 0.1)`,
+                            borderWidth: 3,
+                            yAxisID: `y`,
+                            tension: 0.4
+                        },
+                        {
+                            label: `总游玩时长（分钟）`,
+                            data: totalDurations,
+                            borderColor: `rgba(237, 137, 54, 1)`,
+                            backgroundColor: `rgba(237, 137, 54, 0.1)`,
+                            borderWidth: 3,
+                            yAxisID: `y1`,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: `index`,
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: `top`,
+                            labels: {
+                                font: {
+                                    family: `'Noto Sans SC', 'Poppins', sans-serif`,
+                                    size: 12
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: `linear`,
+                            display: true,
+                            position: `left`,
+                            title: {
+                                display: true,
+                                text: `景点数量`
+                            }
+                        },
+                        y1: {
+                            type: `linear`,
+                            display: true,
+                            position: `right`,
+                            title: {
+                                display: true,
+                                text: `总时长（分钟）`
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener(`load`, function() {
+            renderItinerary();
+        });
+
+        // Google Maps 导航功能
+        function openGoogleMaps(lat, lng, placeName) {
+            // 检测用户设备
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            
+            // 构建Google Maps URL
+            // 使用目的地坐标，Google Maps会自动从用户当前位置规划路线
+            const destination = `${lat},${lng}`;
+            const label = encodeURIComponent(placeName);
+            
+            let mapsUrl;
+            
+            if (isMobile) {
+                // 移动端：尝试打开Google Maps应用，如果没有则打开网页版
+                // 使用Directions API，会自动检测当前位置并规划路线
+                mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=transit`;
+            } else {
+                // 桌面端：打开网页版Google Maps并显示从当前位置到目的地的路线
+                mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=transit`;
+            }
+            
+            // 在新标签页打开
+            window.open(mapsUrl, '_blank');
+        }
+    </script>
+
+</body>
+</html>
